@@ -1,0 +1,29 @@
+name: Build Windows release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install verified Go toolchain
+        run: |
+          curl -fL --retry 3 https://go.dev/dl/go1.27.5.linux-amd64.tar.gz -o /tmp/go.tar.gz
+          echo '174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  /tmp/go.tar.gz' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/toolchain"
+          tar -xzf /tmp/go.tar.gz -C "$RUNNER_TEMP/toolchain"
+          echo "$RUNNER_TEMP/toolchain/go/bin" >> "$GITHUB_PATH"
+      - name: Verify and build EXE
+        run: bash build.sh
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.1 MokRecovery.exe SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "Mok Recovery v0.1.1" \
+            --notes "Standalone Windows x64 EXE with embedded Sleuth Kit 4.15.0. Seven synthetic tests passed before publication; physical Windows disk recovery has not been verified. Save to a separate healthy SSD and run as administrator. Never write to the source HDD."

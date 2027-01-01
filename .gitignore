@@ -1,0 +1,10 @@
+MokRecovery.exe
+engine/
+third_party/
+*.img
+*.img.partial
+mok-recovery-*/
+*.zip
+*.exe
+*.img.partial
+*.partial
